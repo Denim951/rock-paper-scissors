@@ -30,7 +30,7 @@ function playGame() {
     function playRound(humanChoice = getHumanChoice(), computerChoice = getComputerChoice()) {
         if (!humanChoice) {
             console.log("Game Cancelled!");
-            return;
+            return false;
         }
         if (humanChoice === computerChoice) {
             console.log("It's a tie!");
@@ -45,10 +45,11 @@ function playGame() {
             console.log(`You lost this round! Computer picked ${computerChoice}!`);
             computerScore += 1;
         }
+        return true;
     }
 
-    while (humanScore <= 3 && computerScore <= 3) {
-        playRound();
+    while (true) {
+        if (playRound() === false) break;
         if (humanScore === 3) {
             console.log(`Congratulations! You beat the computer ${humanScore}-${computerScore}!`);
             break;
