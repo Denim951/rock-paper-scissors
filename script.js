@@ -9,55 +9,109 @@ function getComputerChoice() {
     }
 }
 
-function getHumanChoice() {
-    let humanChoice = prompt(
-        "You're playing rock-paper-scissors against the computer in a best of 5!\n" +
-        "Press F12 on Windows/Linux or Cmd+Option+C on Mac to see how you're doing.\n" +
-        "1 for rock\n2 for paper\n3 for scissors\n" +
-        "Anything else will be considered rock!\nEnter your choice:"
-    );
-    if (!humanChoice) return null;
-    const choice = humanChoice.trim().toLowerCase();
-    if (choice === "2" || choice === "paper") return "paper";
-    if (choice === "3" || choice === "scissors") return "scissors";
-    return "rock";
+function logResults(roundResult) {
+    const res = document.createElement("li");
+    res.textContent = roundResult;
+    results.appendChild(res);
 }
 
-function playGame() {
-    let humanScore = 0;
-    let computerScore = 0;
-
-    function playRound(humanChoice = getHumanChoice(), computerChoice = getComputerChoice()) {
-        if (!humanChoice) {
-            console.log("Game Cancelled!");
-            return false;
-        }
-        if (humanChoice === computerChoice) {
-            console.log("It's a tie!");
-        } else if (
-            (humanChoice === 'rock' && computerChoice === "scissors") ||
-            (humanChoice === 'paper' && computerChoice === "rock") ||
-            (humanChoice === 'scissors' && computerChoice === "paper")
-        ) {
-            console.log(`You won this round! Computer picked ${computerChoice}!`);
-            humanScore += 1;
-        } else {
-            console.log(`You lost this round! Computer picked ${computerChoice}!`);
-            computerScore += 1;
-        }
-        return true;
-    }
-
-    while (true) {
-        if (playRound() === false) break;
-        if (humanScore === 3) {
-            console.log(`Congratulations! You beat the computer ${humanScore}-${computerScore}!`);
-            break;
-        } else if (computerScore === 3) {
-            console.log(`You lost to the computer ${humanScore}-${computerScore}!`);
-            break;
-        }
-    }
+function clearResults() {
+    results.replaceChildren();
 }
 
-playGame();
+function renderScore() {
+    scoreDisplay.textContent = `You: ${humanScore} | Computer: ${computerScore}`;
+}
+
+function resetGame() {
+    humanScore = 0;
+    computerScore = 0;
+    clearResults();
+    renderScore();
+    dialog.close();
+}
+
+function showWinner(message) {
+    dialogText.textContent = message;
+    dialog.showModal();
+}
+
+
+let humanScore = 0;
+let computerScore = 0;
+
+function playRound(humanChoice, computerChoice) {
+    if (!humanChoice) {
+        logResults("Game Cancelled!");
+
+        return false;
+    }
+    if (humanChoice === computerChoice) {
+        logResults("It's a tie!");
+
+    } else if (
+        (humanChoice === 'rock' && computerChoice === "scissors") ||
+        (humanChoice === 'paper' && computerChoice === "rock") ||
+        (humanChoice === 'scissors' && computerChoice === "paper")
+    ) {
+        logResults(`You won this round! Computer picked ${computerChoice}!`);
+        humanScore += 1;
+    } else {
+        logResults(`You lost this round! Computer picked ${computerChoice}!`);
+        computerScore += 1;
+    }
+    if (humanScore == 5) {
+        const finalScore = `${humanScore}-${computerScore}`;
+        showWinner(`You win! Final score: ${finalScore}`);
+        computerScore = 0;
+        humanScore = 0;
+    } else if (computerScore == 5) {
+        const finalScore = `${humanScore}-${computerScore}`;
+        showWinner(`Computer wins! Final score: ${finalScore}`);
+        computerScore = 0;
+        humanScore = 0;
+    }
+    renderScore();
+    
+}
+
+function handleChoice(choice) {
+    playRound(choice, getComputerChoice());
+}
+
+const body = document.querySelector("body");
+
+const rock = document.createElement("button");
+rock.textContent = "Rock";
+body.appendChild(rock);
+rock.addEventListener("click", () => handleChoice("rock"));
+
+const paper = document.createElement("button");
+paper.textContent = "Paper";
+body.appendChild(paper);
+paper.addEventListener("click", () => handleChoice("paper"));
+
+
+const scissors = document.createElement("button");
+scissors.textContent = "Scissors";
+body.appendChild(scissors);
+scissors.addEventListener("click", () => handleChoice("scissors"));
+
+const results = document.createElement("ol");
+body.appendChild(results);
+
+const scoreDisplay = document.createElement("p");
+body.insertBefore(scoreDisplay, results);
+
+const dialog = document.createElement("dialog");
+const dialogText = document.createElement("p");
+const playAgainBtn = document.createElement("button");
+playAgainBtn.textContent = "Play Again";
+dialog.append(dialogText, playAgainBtn);
+body.appendChild(dialog);
+
+dialog.addEventListener("cancel", resetGame);
+
+playAgainBtn.addEventListener("click", resetGame);
+
+
